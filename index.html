@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Documentos Pendentes - Liderança</title>
+  <!-- Biblioteca SheetJS para gerar arquivo Excel (.xlsx) real no navegador -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --primary: #2F834A;
+      --primary-dark: #236438;
+      --accent: #C5D94D;
+      --bg: #F4F6F5;
+      --card: #FFFFFF;
+      --text: #1F2937;
+      --muted: #6B7280;
+      --danger: #DC2626;
+      --border: #E5E7EB;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 14px 18px;
+      border-bottom: 4px solid var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      height: 38px;
+      max-width: 120px;
+      width: auto;
+      object-fit: contain;
+      background: #fff;
+      padding: 4px 8px;
+      border-radius: 8px;
+    }
+
+    header h1 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    header span {
+      font-size: 0.76rem;
+      opacity: 0.92;
+      display: block;
+      margin-top: 2px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 18px 14px 32px;
+      flex: 1;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .login-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .login-subtitle {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 12px 13px;
+      border: 1px solid #D1D5DB;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(47, 131, 74, 0.15);
+    }
+
+    button {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s, opacity 0.2s;
+    }
+
+    button:hover:not(:disabled) {
+      background: var(--primary-dark);
+    }
+
+    button:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: #E5E7EB;
+      color: var(--text);
+      padding: 8px 12px;
+      font-size: 0.82rem;
+      width: auto;
+      border-radius: 8px;
+    }
+
+    .btn-export {
+      background: var(--primary);
+      color: #fff;
+      padding: 8px 12px;
+      font-size: 0.82rem;
+      width: auto;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .error-box {
+      display: none;
+      background: #FEF2F2;
+      color: var(--danger);
+      border: 1px solid #FECACA;
+      padding: 11px 12px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      margin-bottom: 14px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .leader-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .leader-info h2 {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .leader-info p {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 520px) {
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+      .leader-bar {
+        flex-direction: column;
+      }
+    }
+
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--danger);
+      border-radius: 12px;
+      padding: 13px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+
+    .kpi-card.primary {
+      border-left-color: var(--primary);
+    }
+
+    .kpi-card.accent {
+      border-left-color: var(--accent);
+    }
+
+    .kpi-label {
+      font-size: 0.76rem;
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .kpi-value {
+      font-size: 1.35rem;
+      font-weight: 800;
+    }
+
+    .kpi-sub {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .section-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    .filters {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 520px) {
+      .filters {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .collab-group {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      background: #FAFAFA;
+    }
+
+    .collab-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .collab-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .collab-name {
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .collab-meta {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .badge-pend {
+      background: #FEE2E2;
+      color: var(--danger);
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .pend-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 0;
+      border-bottom: 1px dashed var(--border);
+      font-size: 0.84rem;
+    }
+
+    .pend-row:last-child {
+      border-bottom: none;
+    }
+
+    .pend-doc {
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .pend-info {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .origin-tag {
+      background: #EEF2FF;
+      color: #1E3A8A;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <img
+        src="./CMAA.png"
+        alt="Logo CMAA"
+        class="brand-logo"
+        onerror="this.style.display='none';"
+      />
+      <div>
+        <h1>Pendências de Documentos</h1>
+        <span>Visão da Liderança</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="loginView" class="card">
+      <h2 class="login-title">Acesso da Liderança</h2>
+      <p class="login-subtitle">Informe seu CPF e sua senha numérica cadastrada.</p>
+
+      <div id="errorBox" class="error-box"></div>
+
+      <form id="loginForm" novalidate>
+        <div class="field">
+          <label for="cpf">CPF</label>
+          <input
+            type="text"
+            id="cpf"
+            name="cpf"
+            inputmode="numeric"
+            autocomplete="username"
+            placeholder="000.000.000-00"
+            maxlength="14"
+            required
+          />
+        </div>
+
+        <div class="field">
+          <label for="pin">Senha numérica</label>
+          <input
+            type="password"
+            id="pin"
+            name="pin"
+            inputmode="numeric"
+            pattern="[0-9]*"
+            autocomplete="current-password"
+            placeholder="Digite apenas números"
+            maxlength="8"
+            required
+          />
+        </div>
+
+        <button type="submit" id="submitBtn">Consultar Pendências</button>
+      </form>
+    </section>
+
+    <section id="dashboardView" class="hidden">
+      <div class="leader-bar">
+        <div class="leader-info">
+          <h2 id="leaderName">Liderança</h2>
+          <p id="leaderSummary"></p>
+        </div>
+        <div class="header-actions">
+          <button type="button" id="exportBtn" class="btn-export">Exportar Excel</button>
+          <button type="button" id="logoutBtn" class="btn-secondary">Sair</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Documentos Pendentes</div>
+          <div class="kpi-value" id="kpiPendencias">0</div>
+          <div class="kpi-sub" id="kpiOrigemBreakdown"></div>
+        </div>
+        <div class="kpi-card primary">
+          <div class="kpi-label">Colaboradores com Pendência</div>
+          <div class="kpi-value" id="kpiColaboradores">0</div>
+          <div class="kpi-sub">Equipe impactada</div>
+        </div>
+        <div class="kpi-card accent">
+          <div class="kpi-label">Tipos de Documento</div>
+          <div class="kpi-value" id="kpiTiposDoc">0</div>
+          <div class="kpi-sub">Pendentes distintos</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-header">
+          <h3 class="section-title">Colaboradores com Documentos Pendentes</h3>
+        </div>
+
+        <div class="filters">
+          <select id="filterColab">
+            <option value="ALL">Todos os colaboradores</option>
+          </select>
+          <select id="filterDoc">
+            <option value="ALL">Todos os documentos</option>
+          </select>
+        </div>
+
+        <div id="pendingList"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const WEBHOOK_URL = "https://0cbbf36298f0e42e8f72ebb373f876.e6.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/26/workflows/141d5bdf12fb4d7d9105771e97c3fc78/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=HJl2udExu-nPzmkeBtXoXm_z0OxGosKpbUCtGyPB6yo";
+
+    const loginView = document.getElementById("loginView");
+    const dashboardView = document.getElementById("dashboardView");
+    const loginForm = document.getElementById("loginForm");
+    const cpfInput = document.getElementById("cpf");
+    const pinInput = document.getElementById("pin");
+    const submitBtn = document.getElementById("submitBtn");
+    const errorBox = document.getElementById("errorBox");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const exportBtn = document.getElementById("exportBtn");
+    const filterColab = document.getElementById("filterColab");
+    const filterDoc = document.getElementById("filterDoc");
+
+    let allItems = [];
+
+    function formatCPF(digits) {
+      const clean = String(digits || "").replace(/\D/g, "").slice(0, 11);
+      return clean
+        .replace(/(\d{3})(\d)/, "$1.$2")
+        .replace(/(\d{3})(\d)/, "$1.$2")
+        .replace(/(\d{3})(\d{1,2})$/, "$1-$2");
+    }
+
+    cpfInput.addEventListener("input", (e) => {
+      e.target.value = formatCPF(e.target.value);
+    });
+
+    pinInput.addEventListener("input", (e) => {
+      e.target.value = e.target.value.replace(/\D/g, "");
+    });
+
+    function showError(message) {
+      errorBox.textContent = message;
+      errorBox.style.display = "block";
+    }
+
+    function clearError() {
+      errorBox.textContent = "";
+      errorBox.style.display = "none";
+    }
+
+    function isValidCPF(cpf) {
+      if (cpf.length !== 11 || /^(\d)\1{10}$/.test(cpf)) return false;
+      let sum = 0;
+      for (let i = 0; i < 9; i++) sum += parseInt(cpf[i], 10) * (10 - i);
+      let d1 = (sum * 10) % 11;
+      if (d1 === 10) d1 = 0;
+      if (d1 !== parseInt(cpf[9], 10)) return false;
+
+      sum = 0;
+      for (let i = 0; i < 10; i++) sum += parseInt(cpf[i], 10) * (11 - i);
+      let d2 = (sum * 10) % 11;
+      if (d2 === 10) d2 = 0;
+      return d2 === parseInt(cpf[10], 10);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function extractArray(payload) {
+      if (Array.isArray(payload)) return payload;
+      if (Array.isArray(payload?.documentos)) return payload.documentos;
+      if (Array.isArray(payload?.value)) return payload.value;
+      if (Array.isArray(payload?.dados)) return payload.dados;
+      return [];
+    }
+
+    function getFilteredItems() {
+      const colabFilter = filterColab.value;
+      const docFilter = filterDoc.value;
+
+      return allItems.filter((row) => {
+        const colab = String(row["Colaborador"] ?? "SEM COLABORADOR").trim();
+        const doc = String(row["Documento"] ?? "SEM DOCUMENTO").trim();
+        const okColab = colabFilter === "ALL" || colab === colabFilter;
+        const okDoc = docFilter === "ALL" || doc === docFilter;
+        return okColab && okDoc;
+      });
+    }
+
+    function exportToExcel() {
+      const rows = getFilteredItems();
+      if (!rows.length) {
+        alert("Não há registros visíveis para exportar.");
+        return;
+      }
+
+      const formattedRows = rows.map((r) => ({
+        "Unidade": r["Unidade"] ?? "",
+        "Matrícula": r["Matrícula"] ?? "",
+        "Colaborador": r["Colaborador"] ?? "",
+        "Cargo": r["Cargo"] ?? "",
+        "Situação": r["Situação"] ?? "",
+        "Documento": r["Documento"] ?? "",
+        "Referência": r["Referência"] ?? "",
+        "Origem": r["Origem"] ?? "",
+        "Área": r["Área"] ?? "",
+        "CC": r["CC"] ?? "",
+        "Liderança": r["Colab. / Liderança"] ?? ""
+      }));
+
+      const today = new Date().toISOString().slice(0, 10);
+      const fileName = `documentos_pendentes_${today}`;
+
+      if (typeof XLSX !== "undefined") {
+        const ws = XLSX.utils.json_to_sheet(formattedRows);
+        ws["!cols"] = [
+          { wch: 10 },
+          { wch: 12 },
+          { wch: 36 },
+          { wch: 28 },
+          { wch: 15 },
+          { wch: 22 },
+          { wch: 14 },
+          { wch: 12 },
+          { wch: 10 },
+          { wch: 32 },
+          { wch: 32 }
+        ];
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "Pendencias");
+        XLSX.writeFile(wb, `${fileName}.xlsx`);
+        return;
+      }
+
+      const headers = Object.keys(formattedRows[0]);
+      const csvLines = [
+        headers.join(";"),
+        ...formattedRows.map((row) =>
+          headers.map((h) => `"${String(row[h] ?? "").replace(/"/g, '""')}"`).join(";")
+        )
+      ];
+      const blob = new Blob(["\uFEFF" + csvLines.join("\r\n")], {
+        type: "text/csv;charset=utf-8;"
+      });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = `${fileName}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(link.href);
+    }
+
+    function renderGroupedPending() {
+      const container = document.getElementById("pendingList");
+      const filtered = getFilteredItems();
+
+      if (!filtered.length) {
+        container.innerHTML = `<p style="color: var(--muted); font-size: 0.86rem;">Nenhuma pendência encontrada para o filtro selecionado.</p>`;
+        return;
+      }
+
+      const grouped = new Map();
+      filtered.forEach((row) => {
+        const nome = String(row["Colaborador"] ?? "SEM COLABORADOR").trim();
+        if (!grouped.has(nome)) {
+          grouped.set(nome, {
+            nome,
+            unidade: row["Unidade"] || "",
+            cargo: row["Cargo"] || "",
+            itens: []
+          });
+        }
+        grouped.get(nome).itens.push(row);
+      });
+
+      container.innerHTML = Array.from(grouped.values()).map((group) => {
+        const subInfo = [group.unidade, group.cargo].filter(Boolean).join(" • ");
+        const rowsHtml = group.itens.map((item) => `
+          <div class="pend-row">
+            <div>
+              <div class="pend-doc">${escapeHtml(item["Documento"] || "Documento não informado")}</div>
+              <div class="pend-info">Referência: ${escapeHtml(item["Referência"] || "-")}</div>
+            </div>
+            <span class="origin-tag">${escapeHtml(item["Origem"] || "-")}</span>
+          </div>
+        `).join("");
+
+        return `
+          <div class="collab-group">
+            <div class="collab-header">
+              <div>
+                <div class="collab-name">${escapeHtml(group.nome)}</div>
+                ${subInfo ? `<div class="collab-meta">${escapeHtml(subInfo)}</div>` : ""}
+              </div>
+              <span class="badge-pend">${group.itens.length} pendente(s)</span>
+            </div>
+            ${rowsHtml}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderLeadershipDashboard(payload) {
+      allItems = extractArray(payload);
+
+      const lideranca = allItems[0]?.["Colab. / Liderança"] || "Liderança";
+      const unidades = [...new Set(allItems.map((r) => r["Unidade"]).filter(Boolean))];
+      const colaboradoresUnicos = new Set(
+        allItems.map((r) => String(r["Colaborador"] ?? "").trim()).filter(Boolean)
+      );
+      const tiposDocUnicos = new Set(
+        allItems.map((r) => String(r["Documento"] ?? "").trim()).filter(Boolean)
+      );
+
+      const digital = allItems.filter((r) => String(r["Origem"] ?? "").toUpperCase() === "DIGITAL").length;
+      const fisico = allItems.filter((r) => String(r["Origem"] ?? "").toUpperCase() === "FISICO").length;
+
+      document.getElementById("leaderName").textContent = lideranca;
+      document.getElementById("leaderSummary").textContent =
+        unidades.length ? `Unidades: ${unidades.join(", ")}` : "Documentos pendentes da equipe";
+
+      document.getElementById("kpiPendencias").textContent = String(allItems.length);
+      document.getElementById("kpiOrigemBreakdown").textContent = `Digital: ${digital} • Físico: ${fisico}`;
+      document.getElementById("kpiColaboradores").textContent = String(colaboradoresUnicos.size);
+      document.getElementById("kpiTiposDoc").textContent = String(tiposDocUnicos.size);
+
+      const sortedColabs = Array.from(colaboradoresUnicos).sort((a, b) => a.localeCompare(b, "pt-BR"));
+      const sortedDocs = Array.from(tiposDocUnicos).sort((a, b) => a.localeCompare(b, "pt-BR"));
+
+      filterColab.innerHTML = `<option value="ALL">Todos os colaboradores (${sortedColabs.length})</option>` +
+        sortedColabs.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+
+      filterDoc.innerHTML = `<option value="ALL">Todos os documentos (${sortedDocs.length})</option>` +
+        sortedDocs.map((d) => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join("");
+
+      filterColab.value = "ALL";
+      filterDoc.value = "ALL";
+
+      renderGroupedPending();
+
+      loginView.classList.add("hidden");
+      dashboardView.classList.remove("hidden");
+    }
+
+    filterColab.addEventListener("change", renderGroupedPending);
+    filterDoc.addEventListener("change", renderGroupedPending);
+    exportBtn.addEventListener("click", exportToExcel);
+
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      clearError();
+
+      const cpfLimpo = cpfInput.value.replace(/\D/g, "");
+      const cpfFormatado = formatCPF(cpfLimpo);
+      const pinLimpo = pinInput.value.replace(/\D/g, "");
+
+      if (!isValidCPF(cpfLimpo)) {
+        showError("Informe um CPF válido.");
+        return;
+      }
+
+      if (pinLimpo.length < 4) {
+        showError("Informe sua senha numérica.");
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Consultando pendências...";
+
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 90000);
+
+      try {
+        const response = await fetch(WEBHOOK_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            cpf: cpfFormatado,
+            senha: pinLimpo,
+            origem: "wiipo",
+            timestamp: new Date().toISOString()
+          }),
+          signal: controller.signal
+        });
+
+        clearTimeout(timeoutId);
+
+        const result = await response.json().catch(() => ({}));
+
+        if (!response.ok || result.autenticado === false) {
+          showError(result.mensagem || "CPF ou senha inválidos.");
+          return;
+        }
+
+        renderLeadershipDashboard(result);
+      } catch (err) {
+        clearTimeout(timeoutId);
+        if (err.name === "AbortError") {
+          showError("Tempo limite excedido ao consultar as pendências. Tente novamente.");
+        } else {
+          showError("Não foi possível conectar ao servidor. Verifique sua conexão.");
+        }
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Consultar Pendências";
+      }
+    });
+
+    logoutBtn.addEventListener("click", () => {
+      pinInput.value = "";
+      allItems = [];
+      clearError();
+      dashboardView.classList.add("hidden");
+      loginView.classList.remove("hidden");
+    });
+  </script>
+</body>
+</html>
